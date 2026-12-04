@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>進學日本語初級I 第1～5課 綜合測驗（日檢N5題型）</title>
+  <!-- 載入 Google Fonts：繁體中文、日文與英數字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', '"Noto Sans JP"', 'sans-serif'],
+            jp: ['"Noto Sans JP"', '"Noto Sans TC"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col overflow-hidden">
+
+  <!-- 班級通關密碼遮罩畫面 -->
+  <div id="password-gate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-md p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center shadow-xs">
+          <!-- 鎖頭圖示 -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
+          班級專屬測驗
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+          進學日本語初級I（第1～5課）
+        </h2>
+        <p class="text-sm text-slate-500">
+          請輸入老師提供的班級通關密碼以進入測驗
+        </p>
+      </div>
+
+      <form id="password-form" onsubmit="verifyPassword(event)" class="space-y-4">
+        <div>
+          <label for="class-password-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
+            班級通關密碼
+          </label>
+          <input
+            id="class-password-input"
+            type="password"
+            autocomplete="off"
+            placeholder="請輸入密碼"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-base text-center tracking-widest font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all"
+          />
+          <p id="password-error" class="hidden mt-2 text-xs font-medium text-rose-600 text-center">
+            密碼錯誤，請確認後重新輸入！
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-indigo-200 transition-all cursor-pointer"
+        >
+          進入測驗
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 頂部固定導覽列與作答進度條 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- 標題與進度 -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
+            N5
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">
+              進學日本語初級I（第1～5課）
+            </h1>
+            <p class="text-xs text-slate-500">
+              已作答 <span id="answered-count" class="font-bold text-indigo-600">0</span> / <span id="total-count">25</span> 題
+            </p>
+          </div>
+        </div>
+
+        <!-- 功能切換區：振假名開關 & 快速跳轉 -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button
+            id="furigana-toggle"
+            type="button"
+            onclick="toggleFurigana()"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors cursor-pointer"
+            aria-pressed="true"
+          >
+            <span id="furigana-dot" class="w-2 h-2 rounded-full bg-indigo-600"></span>
+            <span>漢字標音：<strong id="furigana-status">開</strong></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="mt-2.5 w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+        <div id="progress-bar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- 大題快速跳轉列 -->
+      <nav class="mt-2.5 flex items-center gap-2 overflow-x-auto pb-0.5 text-xs sm:text-sm">
+        <a href="#section-1" class="shrink-0 px-3 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 font-medium transition-colors">
+          第一大題：文法判斷 (12)
+        </a>
+        <a href="#section-2" class="shrink-0 px-3 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 font-medium transition-colors">
+          第二大題：句子重組 ★ (6)
+        </a>
+        <a href="#section-3" class="shrink-0 px-3 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 font-medium transition-colors">
+          第三大題：閱讀理解 (7)
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- 測驗說明與學生姓名卡片 -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">
+            JLPT N5 模擬題型
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+            第1～5課 綜合文法與閱讀測驗
+          </h2>
+          <p class="text-sm text-slate-600">
+            共 25 題（每題 4 分，滿分 100 分）。完成所有題目後，請點擊最下方的「交卷並檢查答案」查看分數與詳細解析。
+          </p>
+        </div>
+        <div class="sm:w-56 shrink-0">
+          <label for="student-name" class="block text-xs font-semibold text-slate-600 mb-1">
+            學生姓名或暱稱（將顯示於排行榜）
+          </label>
+          <input
+            id="student-name"
+            type="text"
+            placeholder="例如：王小明"
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 成績結果儀表板（交卷後顯示） -->
+    <section id="result-panel" class="hidden bg-white rounded-2xl border-2 border-indigo-200 shadow-md p-5 sm:p-7 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div id="score-badge" class="w-20 h-20 rounded-2xl bg-indigo-600 text-white flex flex-col items-center justify-center shadow-sm shrink-0">
+            <span id="score-value" class="text-3xl font-bold leading-none">0</span>
+            <span class="text-xs opacity-90 mt-1">分</span>
+          </div>
+          <div>
+            <h3 id="result-headline" class="text-xl font-bold text-slate-900">測驗完成！</h3>
+            <p id="result-summary" class="text-sm text-slate-600 mt-1"></p>
+          </div>
+        </div>
+
+        <!-- 各大題得分細項 -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 text-center">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="text-xs text-slate-500 font-medium">文法判斷</div>
+            <div id="score-sec1" class="text-base sm:text-lg font-bold text-slate-800 mt-0.5">0/12</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="text-xs text-slate-500 font-medium">句子重組</div>
+            <div id="score-sec2" class="text-base sm:text-lg font-bold text-slate-800 mt-0.5">0/6</div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+            <div class="text-xs text-slate-500 font-medium">閱讀理解</div>
+            <div id="score-sec3" class="text-base sm:text-lg font-bold text-slate-800 mt-0.5">0/7</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 三大能力掌握度長條圖 -->
+      <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 space-y-3">
+        <h4 class="text-sm font-bold text-slate-800">📊 各項能力掌握度分析</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-medium text-slate-600">
+              <span>文法形式判斷</span>
+              <span id="pct-sec1" class="font-bold text-indigo-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div id="bar-sec1" class="bg-indigo-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-medium text-slate-600">
+              <span>句子重組 ★</span>
+              <span id="pct-sec2" class="font-bold text-amber-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div id="bar-sec2" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-medium text-slate-600">
+              <span>閱讀理解</span>
+              <span id="pct-sec3" class="font-bold text-emerald-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div id="bar-sec3" class="bg-emerald-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- JLPT N5 程度對照評分表 -->
+      <div class="rounded-2xl border border-slate-200 overflow-hidden">
+        <div class="bg-slate-100/80 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+          <h4 class="text-sm font-bold text-slate-800">🏅 JLPT N5 程度對照評分表</h4>
+          <span id="student-level-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700"></span>
+        </div>
+        <div id="rubric-list" class="divide-y divide-slate-100 text-xs sm:text-sm"></div>
+      </div>
+
+      <!-- 班級即時成績與排行榜（雲端同步） -->
+      <div id="leaderboard-section" class="rounded-2xl border border-indigo-100 bg-indigo-50/30 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="text-sm sm:text-base font-bold text-slate-900">🏆 班級即時成績排行榜</h4>
+            <p id="leaderboard-subtitle" class="text-xs text-slate-500 mt-0.5">正在同步班級最新成績...</p>
+          </div>
+          <span id="leaderboard-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            即時同步中
+          </span>
+        </div>
+
+        <!-- 班級統計摘要 -->
+        <div id="class-stats-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3 text-center">
+          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
+            <div class="text-xs text-slate-500">班級平均</div>
+            <div id="class-avg-score" class="text-lg sm:text-xl font-bold text-indigo-600 mt-0.5">--</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
+            <div class="text-xs text-slate-500">已作答人數</div>
+            <div id="class-total-count" class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5">--</div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-2xs">
+            <div class="text-xs text-slate-500">你的目前排名</div>
+            <div id="class-my-rank" class="text-lg sm:text-xl font-bold text-amber-600 mt-0.5">--</div>
+          </div>
+        </div>
+
+        <!-- 排行榜列表 -->
+        <div id="leaderboard-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- 交卷後操作列：篩選錯題 / 複製成績 / 重新作答 -->
+      <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button
+            id="filter-all-btn"
+            type="button"
+            onclick="setReviewFilter('all')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white transition-colors cursor-pointer"
+          >
+            顯示全部題目
+          </button>
+          <button
+            id="filter-wrong-btn"
+            type="button"
+            onclick="setReviewFilter('wrong')"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer"
+          >
+            只看錯題 (<span id="wrong-count-label">0</span>)
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="copyScoreReport()"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm cursor-pointer"
+          >
+            <span>複製成績回報給老師</span>
+          </button>
+          <button
+            type="button"
+            onclick="openModal('reset')"
+            class="px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+          >
+            重新測驗
+          </button>
+        </div>
+      </div>
+
+      <!-- 複製成功提示訊息（不使用 alert） -->
+      <div id="copy-toast" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2.5 text-sm font-medium">
+        已複製成績摘要！可以直接貼到 LINE 或 Google Classroom 回報給老師。
+      </div>
+    </section>
+
+    <!-- 第一大題容器 -->
+    <section id="section-1" class="scroll-mt-32 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="px-3 py-1 rounded-xl bg-indigo-600 text-white text-sm font-bold">第一大題</span>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">文法形式判斷</h3>
+          <p class="text-xs sm:text-sm text-slate-500">請選出最適合填入（　）的選項（第 1～12 題）</p>
+        </div>
+      </div>
+      <div id="section-1-questions" class="space-y-4"></div>
+    </section>
+
+    <!-- 第二大題容器 -->
+    <section id="section-2" class="scroll-mt-32 space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="px-3 py-1 rounded-xl bg-amber-500 text-white text-sm font-bold">第二大題</span>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">句子重組 ★</h3>
+          <p class="text-xs sm:text-sm text-slate-500">請排列出正確的句子，並選出填入 <strong class="text-amber-600">★</strong> 位置的選項（第 13～18 題）</p>
+        </div>
+      </div>
+      <div id="section-2-questions" class="space-y-4"></div>
+    </section>
+
+    <!-- 第三大題容器 -->
+    <section id="section-3" class="scroll-mt-32 space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-sm font-bold">第三大題</span>
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">閱讀理解</h3>
+          <p class="text-xs sm:text-sm text-slate-500">請閱讀短文後，回答下方問題（第 19～25 題）</p>
+        </div>
+      </div>
+
+      <!-- 短文一 -->
+      <div class="space-y-4">
+        <article class="bg-white rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold mb-3">
+            【短文一】
+          </div>
+          <div class="font-jp text-base sm:text-lg leading-loose text-slate-800 space-y-2.5">
+            <p>わたしは マリアです。<ruby>台湾<rt>たいわん</rt></ruby>の <ruby>大学生<rt>だいがくせい</rt></ruby>です。</p>
+            <p>わたしの <ruby>学校<rt>がっこう</rt></ruby>の <ruby>前<rt>まえ</rt></ruby>に <ruby>大<rt>おお</rt></ruby>きい スーパーが あります。スーパーの <ruby>隣<rt>となり</rt></ruby>に <ruby>静<rt>しず</rt></ruby>かで きれいな レストランが あります。</p>
+            <p>その レストランには ハンバーグや カレー、エビフライなどが あります。わたしは カレーが あまり <ruby>好<rt>す</rt></ruby>きではありませんが、ハンバーグが <ruby>大好<rt>だいす</rt></ruby>きです。</p>
+            <p>ハンバーグは <ruby>安<rt>やす</rt></ruby>くて とても おいしいです。<ruby>値段<rt>ねだん</rt></ruby>は <ruby>七百五十円<rt>ななひゃくごじゅうえん</rt></ruby>です。コーヒーは <ruby>三百円<rt>さんびゃくえん</rt></ruby>です。</p>
+          </div>
+        </article>
+        <div id="section-3a-questions" class="space-y-4"></div>
+      </div>
+
+      <!-- 短文二 -->
+      <div class="space-y-4 pt-2">
+        <article class="bg-white rounded-2xl border-l-4 border-l-emerald-500 border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="inline-block px-2.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold mb-2">
+            【短文二】
+          </div>
+          <h4 class="font-jp text-lg font-bold text-slate-900 mb-3">
+            <ruby>田中<rt>たなか</rt></ruby>さんの <ruby>日記<rt>にっき</rt></ruby>
+          </h4>
+          <div class="font-jp text-base sm:text-lg leading-loose text-slate-800 space-y-2.5">
+            <p><ruby>昨日<rt>きのう</rt></ruby>は <ruby>日曜日<rt>にちようび</rt></ruby>でした。<ruby>朝<rt>あさ</rt></ruby>、<ruby>八時<rt>はちじ</rt></ruby>ごろ <ruby>起<rt>お</rt></ruby>きました。</p>
+            <p><ruby>朝<rt>あさ</rt></ruby>ご<ruby>飯<rt>はん</rt></ruby>は <ruby>何<rt>なに</rt></ruby>も <ruby>食<rt>た</rt></ruby>べませんでした。コーヒーだけ <ruby>飲<rt>の</rt></ruby>みました。</p>
+            <p><ruby>午後<rt>ごご</rt></ruby>、<ruby>友達<rt>ともだち</rt></ruby>の アンナさんが わたしの うちへ <ruby>来<rt>き</rt></ruby>ました。</p>
+            <p>わたしたちは <ruby>一緒<rt>いっしょ</rt></ruby>に <ruby>映画<rt>えいが</rt></ruby>を <ruby>見<rt>み</rt></ruby>ました。その <ruby>映画<rt>えいが</rt></ruby>は あまり <ruby>面白<rt>おもしろ</rt></ruby>くなかったです。</p>
+            <p><ruby>夜<rt>よる</rt></ruby>、わたしは シャワーを <ruby>浴<rt>あ</rt></ruby>びて、<ruby>十時<rt>じゅうじ</rt></ruby>ごろ <ruby>電気<rt>でんき</rt></ruby>を <ruby>消<rt>け</rt></ruby>しました。そして、<ruby>寝<rt>ね</rt></ruby>ました。</p>
+            <p><ruby>今日<rt>きょう</rt></ruby>は <ruby>月曜日<rt>げつようび</rt></ruby>です。<ruby>学校<rt>がっこう</rt></ruby>は <ruby>九時<rt>くじ</rt></ruby>には <ruby>始<rt>はじ</rt></ruby>まりません。<ruby>九時三十分<rt>くじさんじゅっぷん</rt></ruby>に <ruby>始<rt>はじ</rt></ruby>まります。わたしは <ruby>八時<rt>はちじ</rt></ruby>に うちを <ruby>出<rt>で</rt></ruby>ます。</p>
+          </div>
+        </article>
+        <div id="section-3b-questions" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- 底部交卷按鈕區 -->
+    <div id="submit-area" class="pt-4 pb-10 flex flex-col items-center gap-3">
+      <button
+        type="button"
+        onclick="handleSubmitClick()"
+        class="w-full sm:w-auto min-w-[260px] px-8 py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-base sm:text-lg font-bold shadow-lg shadow-indigo-200 transition-all cursor-pointer"
+      >
+        交卷並檢查答案
+      </button>
+      <p class="text-xs text-slate-500">交卷後將立即顯示分數與每一題的詳細文法解析</p>
+    </div>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+    進學日本語初級I 第1～5課 互動練習網頁 ｜ 參考 JLPT N5 題型設計
+  </footer>
+
+  <!-- 自訂彈出視窗（取代瀏覽器原生 alert / confirm） -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900"></h3>
+      <p id="modal-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div id="modal-actions" class="flex items-center justify-end gap-2.5 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- 測驗資料與互動邏輯 -->
+  <script>
+    // ==========================================
+    // 0. 班級通關密碼設定（老師可直接修改單引號內的密碼）
+    // ==========================================
+    const CLASS_PASSWORD = 'N51234'; // 預設密碼，比對時不分大小寫
+
+    // ==========================================
+    // 1. 題庫資料（完整收錄第 1～5 課共 25 題）
+    // ==========================================
+    const QUIZ_DATA = [
+      // --- 第一大題：文法形式判斷 (Q1 - Q12) ---
+      {
+        id: 1,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: 'A：「これは あなたの <ruby>辞書<rt>じしょ</rt></ruby>ですか。」<br>B：「はい、（　　）は わたしの <ruby>辞書<rt>じしょ</rt></ruby>です。」',
+        options: ['これ', 'それ', 'あれ', 'どれ'],
+        answer: 1,
+        explanation: '【第1課】指示代名詞「これ問、それ答」。對方手上的東西（これ），回答時離自己較遠、離對方較近，須使用「それ」。'
+      },
+      {
+        id: 2,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: '<ruby>昨日<rt>きのう</rt></ruby>の <ruby>天気<rt>てんき</rt></ruby>は あまり （　　）。',
+        options: ['いいじゃなかったです', 'いくなかったです', 'よくなかったです', 'よかったではありません'],
+        answer: 2,
+        explanation: '【第2課】「いい（良い）」為特殊い形容詞，除了現在肯定外，其他變化一律改為「よ」開頭；過去否定為「よくなかったです」。'
+      },
+      {
+        id: 3,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: 'わたしの <ruby>部屋<rt>へや</rt></ruby>は <ruby>昨日<rt>きのう</rt></ruby>、とても （　　）。',
+        options: ['きれいかったです', 'きれいでした', 'きれくなかったです', 'きれいなでした'],
+        answer: 1,
+        explanation: '【第2課】「きれい（綺麗）」雖然字尾是い，但屬於「な形容詞」，過去肯定比照名詞變化，為「きれいでした」。'
+      },
+      {
+        id: 4,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: '<ruby>椅子<rt>いす</rt></ruby>の <ruby>下<rt>した</rt></ruby>に <ruby>猫<rt>ねこ</rt></ruby>が （　　）。',
+        options: ['あります', 'います', 'です', 'します'],
+        answer: 1,
+        explanation: '【第3課】存在動詞的區分：人與動物（猫）使用「います」，無生命的物品或植物使用「あります」。'
+      },
+      {
+        id: 5,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: '<ruby>机<rt>つくえ</rt></ruby>の <ruby>上<rt>うえ</rt></ruby>に ノートが <ruby>二<rt>に</rt></ruby>（　　）と <ruby>鉛筆<rt>えんぴつ</rt></ruby>が <ruby>三本<rt>さんぼん</rt></ruby> あります。',
+        options: ['<ruby>人<rt>にん</rt></ruby>', 'つ', '<ruby>冊<rt>さつ</rt></ruby>', '<ruby>円<rt>えん</rt></ruby>'],
+        answer: 2,
+        explanation: '【第4課】助數詞用法：計算筆記本（ノート）、書本、雜誌等裝訂物時使用「〜冊（さつ）」。'
+      },
+      {
+        id: 6,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: 'A：「リンさんは <ruby>料理<rt>りょうり</rt></ruby>が <ruby>上手<rt>じょうず</rt></ruby>ですか。」<br>B：「いいえ、あまり <ruby>上手<rt>じょうず</rt></ruby>（　　）。」',
+        options: ['くありません', 'くないです', 'ではありません', 'でした'],
+        answer: 2,
+        explanation: '【第2、4課】「上手（じょうず）」是な形容詞，且搭配副詞「あまり」時句尾必須用否定形「ではありません」。'
+      },
+      {
+        id: 7,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: 'すみません、りんごを <ruby>五<rt>いつ</rt></ruby>つと コーヒーを <ruby>二<rt>ふた</rt></ruby>つ （　　）。',
+        options: ['あります', 'ください', 'います', 'いいです'],
+        answer: 1,
+        explanation: '【第4課】購物與點餐句型「Nを（數量）ください」，表示「請給我……」。'
+      },
+      {
+        id: 8,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: '<ruby>昨日<rt>きのう</rt></ruby>、<ruby>弟<rt>おとうと</rt></ruby>が テレビを （　　）。',
+        options: ['<ruby>壊<rt>こわ</rt></ruby>れました', '<ruby>壊<rt>こわ</rt></ruby>しました', '<ruby>消<rt>き</rt></ruby>えました', '<ruby>開<rt>あ</rt></ruby>きました'],
+        answer: 1,
+        explanation: '【第5課】自他動詞辨析：句子有受詞助詞「を」且主語是人（弟），須選擇他動詞「壊す → 壊しました」（弄壞了）。'
+      },
+      {
+        id: 9,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: 'わたしは <ruby>毎晩<rt>まいばん</rt></ruby> お<ruby>風呂<rt>ふろ</rt></ruby>（　　） <ruby>入<rt>はい</rt></ruby>ります。',
+        options: ['を', 'で', 'に', 'が'],
+        answer: 2,
+        explanation: '【第5課句型5】動詞「入る（進入／泡澡）」搭配助詞「に」，即「お風呂に入ります」。相對地，「出る」則搭配「を」。'
+      },
+      {
+        id: 10,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: 'わたしは （　　） <ruby>六時<rt>ろくじ</rt></ruby>に <ruby>起<rt>お</rt></ruby>きました。',
+        options: ['<ruby>昨日<rt>きのう</rt></ruby>', '<ruby>昨日<rt>きのう</rt></ruby>に', '<ruby>明日<rt>あした</rt></ruby>', '<ruby>明日<rt>あした</rt></ruby>に'],
+        answer: 0,
+        explanation: '【第5課句型1】句尾是過去式「起きました」，故時間選「昨日」；且「昨日、今日、明日」等非具體數字時間後面不加「に」。'
+      },
+      {
+        id: 11,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: '<ruby>授業<rt>じゅぎょう</rt></ruby>は <ruby>九時<rt>くじ</rt></ruby>（　　） <ruby>始<rt>はじ</rt></ruby>まりません。<ruby>九時十分<rt>くじじゅっぷん</rt></ruby>に <ruby>始<rt>はじ</rt></ruby>まります。',
+        options: ['をは', 'には', 'では', 'へは'],
+        answer: 1,
+        explanation: '【第5課句型6】對比否定句型。具體時間原用助詞「に」，強調否定「不是在九點」時加上「は」，形成「には」。'
+      },
+      {
+        id: 12,
+        section: 1,
+        container: 'section-1-questions',
+        prompt: 'A：「<ruby>何<rt>なに</rt></ruby>か <ruby>飲<rt>の</rt></ruby>みますか。」<br>B：「いいえ、（　　） <ruby>飲<rt>の</rt></ruby>みません。」',
+        options: ['<ruby>何<rt>なに</rt></ruby>か', '<ruby>何<rt>なに</rt></ruby>を', '<ruby>何<rt>なに</rt></ruby>も', '<ruby>何<rt>なん</rt></ruby>でも'],
+        answer: 2,
+        explanation: '【第3、5課句型7】全面否定使用「疑問詞＋も＋否定形」，因此回答「什麼都不喝」為「何も飲みません」。'
+      },
+
+      // --- 第二大題：句子重組 ★ (Q13 - Q18) ---
+      {
+        id: 13,
+        section: 2,
+        container: 'section-2-questions',
+        prompt: '<ruby>昨日<rt>きのう</rt></ruby>の パーティーは ＿＿＿ ＿＿＿ <span class="inline-flex items-center justify-center px-2 py-0.5 mx-1 rounded-md bg-amber-100 text-amber-700 font-bold">★</span> ＿＿＿。',
+        options: ['ありませんでした', 'あまり', 'では', 'にぎやか'],
+        answer: 2,
+        explanation: '正確語序：昨日のパーティーは <strong>(2)あまり (4)にぎやか ★(3)では (1)ありませんでした</strong>。（昨天的派對不太熱鬧。）'
+      },
+      {
+        id: 14,
+        section: 2,
+        container: 'section-2-questions',
+        prompt: '<ruby>銀行<rt>ぎんこう</rt></ruby>の <ruby>隣<rt>となり</rt></ruby>に ＿＿＿ ＿＿＿ <span class="inline-flex items-center justify-center px-2 py-0.5 mx-1 rounded-md bg-amber-100 text-amber-700 font-bold">★</span> ＿＿＿ あります。',
+        options: ['レストラン', 'が', '<ruby>静<rt>しず</rt></ruby>かで', 'きれいな'],
+        answer: 0,
+        explanation: '正確語序：銀行の隣に <strong>(3)静かで (4)きれいな ★(1)レストラン (2)が</strong> あります。（銀行旁邊有一間安靜又漂亮的餐廳。）'
+      },
+      {
+        id: 15,
+        section: 2,
+        container: 'section-2-questions',
+        prompt: 'わたしは ＿＿＿ ＿＿＿ <span class="inline-flex items-center justify-center px-2 py-0.5 mx-1 rounded-md bg-amber-100 text-amber-700 font-bold">★</span> ＿＿＿。スーパーへ <ruby>行<rt>い</rt></ruby>きます。',
+        options: ['へは', '<ruby>行<rt>い</rt></ruby>きません', 'あの', 'デパート'],
+        answer: 0,
+        explanation: '正確語序：わたしは <strong>(3)あの (4)デパート ★(1)へは (2)行きません</strong>。スーパーへ行きます。（我不去那間百貨公司，我要去超市。）'
+      },
+      {
+        id: 16,
+        section: 2,
+        container: 'section-2-questions',
+        prompt: 'わたしは <ruby>毎朝<rt>まいあさ</rt></ruby> ＿＿＿ ＿＿＿ <span class="inline-flex items-center justify-center px-2 py-0.5 mx-1 rounded-md bg-amber-100 text-amber-700 font-bold">★</span> ＿＿＿ <ruby>出<rt>で</rt></ruby>ます。',
+        options: ['<ruby>食<rt>た</rt></ruby>べて、', 'を', '<ruby>朝<rt>あさ</rt></ruby>ご<ruby>飯<rt>はん</rt></ruby>を', 'うち'],
+        answer: 3,
+        explanation: '正確語序：わたしは毎朝 <strong>(3)朝ご飯を (1)食べて、 ★(4)うち (2)を</strong> 出ます。（我每天早上吃完早餐後出門。）'
+      },
+      {
+        id: 17,
+        section: 2,
+        container: 'section-2-questions',
+        prompt: '＿＿＿ ＿＿＿ <span class="inline-flex items-center justify-center px-2 py-0.5 mx-1 rounded-md bg-amber-100 text-amber-700 font-bold">★</span> ＿＿＿ いません。',
+        options: ['だれも', 'あの', '<ruby>中<rt>なか</rt></ruby>には', '<ruby>建物<rt>たてもの</rt></ruby>の'],
+        answer: 2,
+        explanation: '正確語序：<strong>(2)あの (4)建物の ★(3)中には (1)だれも</strong> いません。（那棟建築物裡面沒有任何人。）'
+      },
+      {
+        id: 18,
+        section: 2,
+        container: 'section-2-questions',
+        prompt: 'わたしは ＿＿＿ ＿＿＿ <span class="inline-flex items-center justify-center px-2 py-0.5 mx-1 rounded-md bg-amber-100 text-amber-700 font-bold">★</span> ＿＿＿ です。',
+        options: ['<ruby>料理<rt>りょうり</rt></ruby>が', 'おいしい', '<ruby>安<rt>やす</rt></ruby>くて', '<ruby>好<rt>す</rt></ruby>き'],
+        answer: 0,
+        explanation: '正確語序：わたしは <strong>(3)安くて (2)おいしい ★(1)料理が (4)好き</strong> です。（我喜歡便宜又好吃的料理。）'
+      },
+
+      // --- 第三大題：閱讀理解 - 短文一 (Q19 - Q21) ---
+      {
+        id: 19,
+        section: 3,
+        container: 'section-3a-questions',
+        prompt: '<ruby>静<rt>しず</rt></ruby>かできれいな レストランは どこに ありますか。',
+        options: [
+          '<ruby>学校<rt>がっこう</rt></ruby>の <ruby>中<rt>なか</rt></ruby>です。',
+          'スーパーの <ruby>隣<rt>となり</rt></ruby>です。',
+          '<ruby>銀行<rt>ぎんこう</rt></ruby>の <ruby>前<rt>まえ</rt></ruby>です。',
+          'スーパーの <ruby>中<rt>なか</rt></ruby>です。'
+        ],
+        answer: 1,
+        explanation: '文章第二段明確提到：「スーパーの隣（となり）に静かできれいなレストランがあります。」（在超市的旁邊）。'
+      },
+      {
+        id: 20,
+        section: 3,
+        container: 'section-3a-questions',
+        prompt: 'マリアさんは どの <ruby>料理<rt>りょうり</rt></ruby>が <ruby>大好<rt>だいす</rt></ruby>きですか。',
+        options: ['カレー', 'エビフライ', 'ハンバーグ', 'コーヒー'],
+        answer: 2,
+        explanation: '文章第三段提到：「わたしはカレーがあまり好きではありませんが、ハンバーグが大好きです。」（最喜歡漢堡排）。'
+      },
+      {
+        id: 21,
+        section: 3,
+        container: 'section-3a-questions',
+        prompt: 'この レストランで ハンバーグを <ruby>一<rt>ひと</rt></ruby>つと コーヒーを <ruby>一<rt>ひと</rt></ruby>つ <ruby>買<rt>か</rt></ruby>います。<ruby>全部<rt>ぜんぶ</rt></ruby>で いくらですか。',
+        options: [
+          '<ruby>七百五十円<rt>ななひゃくごじゅうえん</rt></ruby>',
+          '<ruby>九百五十円<rt>きゅうひゃくごじゅうえん</rt></ruby>',
+          '<ruby>千五十円<rt>せんごじゅうえん</rt></ruby>',
+          '<ruby>千百五十円<rt>せんひゃくごじゅうえん</rt></ruby>'
+        ],
+        answer: 2,
+        explanation: '漢堡排 750 円（七百五十円）＋ 咖啡 300 円（三百円）＝ 1,050 円（千五十円）。'
+      },
+
+      // --- 第三大題：閱讀理解 - 短文二 (Q22 - Q25) ---
+      {
+        id: 22,
+        section: 3,
+        container: 'section-3b-questions',
+        prompt: '<ruby>田中<rt>たなか</rt></ruby>さんは <ruby>昨日<rt>きのう</rt></ruby>の <ruby>朝<rt>あさ</rt></ruby>、<ruby>何<rt>なに</rt></ruby>を <ruby>食<rt>た</rt></ruby>べましたか。',
+        options: [
+          'サンドイッチを <ruby>食<rt>た</rt></ruby>べました。',
+          'ハンバーグを <ruby>食<rt>た</rt></ruby>べました。',
+          'コーヒーを <ruby>飲<rt>の</rt></ruby>みました。<ruby>何<rt>なに</rt></ruby>も <ruby>食<rt>た</rt></ruby>べませんでした。',
+          '<ruby>何<rt>なん</rt></ruby>でも <ruby>食<rt>た</rt></ruby>べました。'
+        ],
+        answer: 2,
+        explanation: '日記第二行提到：「朝ご飯は何も食べませんでした。コーヒーだけ飲みました。」（什麼都沒吃，只喝了咖啡）。'
+      },
+      {
+        id: 23,
+        section: 3,
+        container: 'section-3b-questions',
+        prompt: '<ruby>昨日<rt>きのう</rt></ruby>、<ruby>田中<rt>たなか</rt></ruby>さんと アンナさんが <ruby>見<rt>み</rt></ruby>た <ruby>映画<rt>えいが</rt></ruby>は どうでしたか。',
+        options: [
+          'とても <ruby>面白<rt>おもしろ</rt></ruby>かったです。',
+          'あまり <ruby>面白<rt>おもしろ</rt></ruby>くなかったです。',
+          '<ruby>静<rt>しず</rt></ruby>かでした。',
+          '<ruby>長<rt>なが</rt></ruby>くて <ruby>難<rt>むずか</rt></ruby>しかったです。'
+        ],
+        answer: 1,
+        explanation: '日記第四行提到：「その映画はあまり面白くなかったです。」（那部電影不太有趣）。'
+      },
+      {
+        id: 24,
+        section: 3,
+        container: 'section-3b-questions',
+        prompt: '<ruby>田中<rt>たなか</rt></ruby>さんは <ruby>昨日<rt>きのう</rt></ruby>の <ruby>夜<rt>よる</rt></ruby>、<ruby>十時<rt>じゅうじ</rt></ruby>ごろ <ruby>何<rt>なに</rt></ruby>を しましたか。',
+        options: [
+          'お<ruby>風呂<rt>ふろ</rt></ruby>に <ruby>入<rt>はい</rt></ruby>りました。',
+          'アンナさんの うちへ <ruby>行<rt>い</rt></ruby>きました。',
+          '<ruby>電気<rt>でんき</rt></ruby>を <ruby>付<rt>つ</rt></ruby>けました。',
+          '<ruby>電気<rt>でんき</rt></ruby>を <ruby>消<rt>け</rt></ruby>して、<ruby>寝<rt>ね</rt></ruby>ました。'
+        ],
+        answer: 3,
+        explanation: '日記第五行提到：「十時ごろ電気を消しました。そして、寝ました。」（約十點關燈睡覺；注意是淋浴シャワーを浴びる而非泡澡）。'
+      },
+      {
+        id: 25,
+        section: 3,
+        container: 'section-3b-questions',
+        prompt: '<ruby>今日<rt>きょう</rt></ruby>の <ruby>学校<rt>がっこう</rt></ruby>は <ruby>何時<rt>なんじ</rt></ruby>に <ruby>始<rt>はじ</rt></ruby>まりますか。',
+        options: [
+          '<ruby>八時<rt>はちじ</rt></ruby>',
+          '<ruby>九時<rt>くじ</rt></ruby>',
+          '<ruby>九時三十分<rt>くじさんじゅっぷん</rt></ruby>',
+          '<ruby>十時<rt>じゅうじ</rt></ruby>'
+        ],
+        answer: 2,
+        explanation: '日記最後提到：「学校は九時には始まりません。九時三十分に始まります。」（九點三十分開始上課）。'
+      }
+    ];
+
+    // ==========================================
+    // 2. 狀態管理變數
+    // ==========================================
+    let userAnswers = {};      // 格式：{ questionId: selectedOptionIndex }
+    let isSubmitted = false;   // 是否已交卷
+    let showFurigana = true;   // 是否顯示漢字標音
+    let reviewFilter = 'all';  // 'all' 或 'wrong'
+    let lastScoreData = null;  // 儲存交卷後的成績統計，供複製回報使用
+
+    // ==========================================
+    // 3. 初始化並渲染題目卡片
+    // ==========================================
+    function renderQuiz() {
+      // 清空各容器
+      ['section-1-questions', 'section-2-questions', 'section-3a-questions', 'section-3b-questions'].forEach(id => {
+        document.getElementById(id).innerHTML = '';
+      });
+
+      QUIZ_DATA.forEach(q => {
+        const container = document.getElementById(q.container);
+        const card = document.createElement('div');
+        card.id = `q-card-${q.id}`;
+        card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 transition-all';
+
+        // 建立四個選項按鈕
+        const optionsHtml = q.options.map((optText, idx) => {
+          return `
+            <button
+              type="button"
+              id="q-${q.id}-opt-${idx}"
+              onclick="selectOption(${q.id}, ${idx})"
+              class="w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 transition-all cursor-pointer font-jp text-sm sm:text-base"
+            >
+              <span id="q-${q.id}-badge-${idx}" class="w-6 h-6 rounded-full border border-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                ${idx + 1}
+              </span>
+              <span class="leading-relaxed text-slate-800">${optText}</span>
+            </button>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div class="flex items-start gap-3">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm shrink-0 mt-0.5">
+                ${q.id}
+              </span>
+              <p class="font-jp text-base sm:text-lg font-medium text-slate-900 leading-relaxed">
+                ${q.prompt}
+              </p>
+            </div>
+            <span id="q-status-${q.id}" class="hidden shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold"></span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+            ${optionsHtml}
+          </div>
+
+          <!-- 解析區塊（交卷後顯示） -->
+          <div id="q-exp-${q.id}" class="hidden mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 leading-relaxed">
+            <div class="font-bold text-indigo-700 mb-1">💡 解析</div>
+            <div class="font-jp">${q.explanation}</div>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      updateProgressUI();
+      applyFuriganaState();
+    }
+
+    // ==========================================
+    // 4. 選擇答案互動
+    // ==========================================
+    function selectOption(questionId, optionIndex) {
+      if (isSubmitted) return; // 交卷後鎖定選項
+
+      userAnswers[questionId] = optionIndex;
+
+      // 更新該題四個選項的視覺狀態
+      const q = QUIZ_DATA.find(item => item.id === questionId);
+      q.options.forEach((_, idx) => {
+        const btn = document.getElementById(`q-${questionId}-opt-${idx}`);
+        const badge = document.getElementById(`q-${questionId}-badge-${idx}`);
+
+        if (idx === optionIndex) {
+          btn.className = 'w-full text-left flex items-start gap-3 p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 transition-all cursor-pointer font-jp text-sm sm:text-base shadow-xs';
+          badge.className = 'w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5';
+        } else {
+          btn.className = 'w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/40 transition-all cursor-pointer font-jp text-sm sm:text-base';
+          badge.className = 'w-6 h-6 rounded-full border border-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5';
+        }
+      });
+
+      updateProgressUI();
+    }
+
+    // 更新頂部作答進度條
+    function updateProgressUI() {
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = QUIZ_DATA.length;
+      document.getElementById('answered-count').textContent = answeredCount;
+      document.getElementById('total-count').textContent = total;
+      const pct = Math.round((answeredCount / total) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    // ==========================================
+    // 5. 漢字標音（Furigana）切換功能
+    // ==========================================
+    function toggleFurigana() {
+      showFurigana = !showFurigana;
+      applyFuriganaState();
+    }
+
+    function applyFuriganaState() {
+      const rtElements = document.querySelectorAll('rt');
+      rtElements.forEach(rt => {
+        rt.classList.toggle('hidden', !showFurigana);
+      });
+
+      const btn = document.getElementById('furigana-toggle');
+      const dot = document.getElementById('furigana-dot');
+      const status = document.getElementById('furigana-status');
+
+      btn.setAttribute('aria-pressed', String(showFurigana));
+      if (showFurigana) {
+        status.textContent = '開';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-indigo-600';
+      } else {
+        status.textContent = '關';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer';
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      }
+    }
+
+    // ==========================================
+    // 6. 交卷檢查與批改邏輯
+    // ==========================================
+    function handleSubmitClick() {
+      const unanswered = QUIZ_DATA.filter(q => userAnswers[q.id] === undefined);
+      if (unanswered.length > 0) {
+        openModal('unanswered', unanswered);
+      } else {
+        gradeQuiz();
+      }
+    }
+
+    function gradeQuiz() {
+      closeModal();
+      isSubmitted = true;
+
+      let totalCorrect = 0;
+      const secCorrect = { 1: 0, 2: 0, 3: 0 };
+      const secTotal = { 1: 12, 2: 6, 3: 7 };
+      const wrongIds = [];
+
+      QUIZ_DATA.forEach(q => {
+        const userChoice = userAnswers[q.id];
+        const isCorrect = userChoice === q.answer;
+        const card = document.getElementById(`q-card-${q.id}`);
+        const statusBadge = document.getElementById(`q-status-${q.id}`);
+        const expBox = document.getElementById(`q-exp-${q.id}`);
+
+        if (isCorrect) {
+          totalCorrect++;
+          secCorrect[q.section]++;
+          card.classList.remove('border-slate-200');
+          card.classList.add('border-emerald-300', 'bg-emerald-50/10');
+          statusBadge.textContent = '答對 ✓';
+          statusBadge.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700';
+        } else {
+          wrongIds.push(q.id);
+          card.classList.remove('border-slate-200');
+          card.classList.add('border-rose-300', 'bg-rose-50/10');
+          statusBadge.textContent = userChoice === undefined ? '未作答 ✕' : '答錯 ✕';
+          statusBadge.className = 'shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-700';
+        }
+
+        // 標記各選項正確/錯誤樣式
+        q.options.forEach((_, idx) => {
+          const btn = document.getElementById(`q-${q.id}-opt-${idx}`);
+          const badge = document.getElementById(`q-${q.id}-badge-${idx}`);
+          btn.disabled = true;
+
+          if (idx === q.answer) {
+            // 正確答案一律標綠色
+            btn.className = 'w-full text-left flex items-start gap-3 p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 font-jp text-sm sm:text-base';
+            badge.className = 'w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5';
+          } else if (idx === userChoice && !isCorrect) {
+            // 學生選錯的選項標紅色
+            btn.className = 'w-full text-left flex items-start gap-3 p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 font-jp text-sm sm:text-base';
+            badge.className = 'w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5';
+          } else {
+            btn.className = 'w-full text-left flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 opacity-70 font-jp text-sm sm:text-base';
+            badge.className = 'w-6 h-6 rounded-full border border-slate-300 text-slate-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5';
+          }
+        });
+
+        // 顯示解析
+        expBox.classList.remove('hidden');
+      });
+
+      // 計算分數（每題 4 分，滿分 100）
+      const score = totalCorrect * 4;
+      lastScoreData = {
+        score,
+        totalCorrect,
+        total: QUIZ_DATA.length,
+        secCorrect,
+        secTotal,
+        wrongIds
+      };
+
+      // 更新成績儀表板
+      document.getElementById('score-value').textContent = score;
+      document.getElementById('score-sec1').textContent = `${secCorrect[1]}/${secTotal[1]}`;
+      document.getElementById('score-sec2').textContent = `${secCorrect[2]}/${secTotal[2]}`;
+      document.getElementById('score-sec3').textContent = `${secCorrect[3]}/${secTotal[3]}`;
+      document.getElementById('wrong-count-label').textContent = wrongIds.length;
+
+      const scoreBadge = document.getElementById('score-badge');
+      const headline = document.getElementById('result-headline');
+      const summary = document.getElementById('result-summary');
+
+      if (score === 100) {
+        scoreBadge.className = 'w-20 h-20 rounded-2xl bg-emerald-600 text-white flex flex-col items-center justify-center shadow-sm shrink-0';
+        headline.textContent = '太厲害了！滿分通關 🎉';
+        summary.textContent = `共答對 ${totalCorrect} / 25 題，第 1～5 課文法與閱讀掌握得非常紮實！`;
+      } else if (score >= 80) {
+        scoreBadge.className = 'w-20 h-20 rounded-2xl bg-indigo-600 text-white flex flex-col items-center justify-center shadow-sm shrink-0';
+        headline.textContent = '表現很棒！繼續保持 👍';
+        summary.textContent = `共答對 ${totalCorrect} / 25 題。可以點擊「只看錯題」快速複習答錯的觀念。`;
+      } else if (score >= 60) {
+        scoreBadge.className = 'w-20 h-20 rounded-2xl bg-amber-500 text-white flex flex-col items-center justify-center shadow-sm shrink-0';
+        headline.textContent = '已經及格囉！再複習一下錯題 💪';
+        summary.textContent = `共答對 ${totalCorrect} / 25 題。建議仔細閱讀下方解析，確認時態與助詞用法。`;
+      } else {
+        scoreBadge.className = 'w-20 h-20 rounded-2xl bg-rose-600 text-white flex flex-col items-center justify-center shadow-sm shrink-0';
+        headline.textContent = '加油！多練習幾次就會熟練 🌱';
+        summary.textContent = `共答對 ${totalCorrect} / 25 題。建議先看解析複習第 1～5 課句型，再按「重新測驗」挑戰一次。`;
+      }
+
+      // 顯示結果區並隱藏交卷按鈕
+      document.getElementById('result-panel').classList.remove('hidden');
+      document.getElementById('submit-area').classList.add('hidden');
+
+      // 渲染能力長條圖與 N5 程度對照評分表
+      renderProficiencyRubric(score, secCorrect, secTotal);
+
+      // 上傳成績至班級雲端排行榜（若支援雲端同步）
+      if (typeof window.submitScoreToCloud === 'function') {
+        const nameInput = document.getElementById('student-name').value.trim();
+        window.submitScoreToCloud({
+          name: nameInput || '匿名同學',
+          score: score,
+          sec1: secCorrect[1],
+          sec2: secCorrect[2],
+          sec3: secCorrect[3]
+        });
+      }
+
+      // 平滑捲動至成績儀表板
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==========================================
+    // 6.5 能力長條圖與 JLPT N5 程度對照評分表
+    // ==========================================
+    const LEVEL_RUBRIC = [
+      {
+        grade: 'S 級',
+        range: '92 ～ 100 分',
+        min: 92,
+        max: 100,
+        title: 'N5 滿分預備軍',
+        desc: '第 1～5 課文法、時態與閱讀極為紮實，已具備挑戰進階課程的實力！',
+        badgeClass: 'bg-emerald-100 text-emerald-800'
+      },
+      {
+        grade: 'A 級',
+        range: '80 ～ 88 分',
+        min: 80,
+        max: 91,
+        title: 'N5 穩定合格水準',
+        desc: '核心觀念清晰，只需針對少數答錯的助詞或細節稍微複習即可滿分。',
+        badgeClass: 'bg-indigo-100 text-indigo-800'
+      },
+      {
+        grade: 'B 級',
+        range: '68 ～ 76 分',
+        min: 68,
+        max: 79,
+        title: '接近合格水準',
+        desc: '基本句型已掌握，建議多練習「句子重組 ★」與形容詞／動詞時態變化。',
+        badgeClass: 'bg-sky-100 text-sky-800'
+      },
+      {
+        grade: 'C 級',
+        range: '60 ～ 64 分',
+        min: 60,
+        max: 67,
+        title: '基礎及格邊緣',
+        desc: '容易在自他動詞、存在動詞（います／あります）或過去否定形失分，建議詳讀解析。',
+        badgeClass: 'bg-amber-100 text-amber-800'
+      },
+      {
+        grade: 'D 級',
+        range: '56 分以下',
+        min: 0,
+        max: 59,
+        title: '需要重點複習',
+        desc: '建議先回頭複習第 1～5 課的課本句型與單字表，看懂解析後再按「重新測驗」練習一次！',
+        badgeClass: 'bg-rose-100 text-rose-800'
+      }
+    ];
+
+    function getLevelInfo(score) {
+      return LEVEL_RUBRIC.find(item => score >= item.min && score <= item.max) || LEVEL_RUBRIC[LEVEL_RUBRIC.length - 1];
+    }
+
+    function renderProficiencyRubric(score, secCorrect, secTotal) {
+      // 更新三大能力進度條
+      const p1 = Math.round((secCorrect[1] / secTotal[1]) * 100);
+      const p2 = Math.round((secCorrect[2] / secTotal[2]) * 100);
+      const p3 = Math.round((secCorrect[3] / secTotal[3]) * 100);
+
+      document.getElementById('pct-sec1').textContent = `${p1}%`;
+      document.getElementById('pct-sec2').textContent = `${p2}%`;
+      document.getElementById('pct-sec3').textContent = `${p3}%`;
+      document.getElementById('bar-sec1').style.width = `${p1}%`;
+      document.getElementById('bar-sec2').style.width = `${p2}%`;
+      document.getElementById('bar-sec3').style.width = `${p3}%`;
+
+      // 更新程度徽章與評分對照表
+      const currentLevel = getLevelInfo(score);
+      const levelBadge = document.getElementById('student-level-badge');
+      levelBadge.textContent = `目前程度：${currentLevel.grade}（${currentLevel.title}）`;
+      levelBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${currentLevel.badgeClass}`;
+
+      const rubricContainer = document.getElementById('rubric-list');
+      rubricContainer.innerHTML = LEVEL_RUBRIC.map(tier => {
+        const isCurrent = tier.grade === currentLevel.grade;
+        return `
+          <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ${isCurrent ? 'bg-indigo-50/70 ring-1 ring-inset ring-indigo-200' : 'bg-white'}">
+            <div class="flex items-center gap-2 shrink-0 sm:w-44">
+              <span class="px-2 py-0.5 rounded-md font-bold text-xs ${tier.badgeClass}">${tier.grade}</span>
+              <span class="font-semibold text-slate-700">${tier.range}</span>
+              ${isCurrent ? '<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold">你在這裡</span>' : ''}
+            </div>
+            <div class="flex-1">
+              <span class="font-bold text-slate-800 mr-1.5">${tier.title}：</span>
+              <span class="text-slate-600">${tier.desc}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 7. 篩選顯示（全部題目 vs 只看錯題）
+    // ==========================================
+    function setReviewFilter(mode) {
+      reviewFilter = mode;
+      const allBtn = document.getElementById('filter-all-btn');
+      const wrongBtn = document.getElementById('filter-wrong-btn');
+
+      if (mode === 'all') {
+        allBtn.className = 'px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white transition-colors cursor-pointer';
+        wrongBtn.className = 'px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer';
+      } else {
+        allBtn.className = 'px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer';
+        wrongBtn.className = 'px-3.5 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white transition-colors cursor-pointer';
+      }
+
+      QUIZ_DATA.forEach(q => {
+        const card = document.getElementById(`q-card-${q.id}`);
+        const isCorrect = userAnswers[q.id] === q.answer;
+        if (mode === 'wrong' && isCorrect) {
+          card.classList.add('hidden');
+        } else {
+          card.classList.remove('hidden');
+        }
+      });
+    }
+
+    // ==========================================
+    // 8. 複製成績回報（相容 iframe 使用 execCommand）
+    // ==========================================
+    function copyScoreReport() {
+      if (!lastScoreData) return;
+
+      const nameInput = document.getElementById('student-name').value.trim();
+      const studentLabel = nameInput ? `學生姓名：${nameInput}\n` : '';
+      const wrongListText = lastScoreData.wrongIds.length > 0
+        ? `錯題題號：第 ${lastScoreData.wrongIds.join('、')} 題`
+        : '錯題題號：無（全對！）';
+
+      const reportText = [
+        '【進學日本語初級I 第1～5課 測驗回報】',
+        studentLabel + `總分：${lastScoreData.score} 分（答對 ${lastScoreData.totalCorrect} / ${lastScoreData.total} 題）`,
+        `・第一大題（文法判斷）：${lastScoreData.secCorrect[1]}/${lastScoreData.secTotal[1]}`,
+        `・第二大題（句子重組）：${lastScoreData.secCorrect[2]}/${lastScoreData.secTotal[2]}`,
+        `・第三大題（閱讀理解）：${lastScoreData.secCorrect[3]}/${lastScoreData.secTotal[3]}`,
+        wrongListText
+      ].join('\n');
+
+      try {
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = reportText;
+        tempTextarea.setAttribute('readonly', '');
+        tempTextarea.style.position = 'fixed';
+        tempTextarea.style.left = '-9999px';
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempTextarea);
+
+        const toast = document.getElementById('copy-toast');
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 4000);
+      } catch (err) {
+        console.error('複製失敗：', err);
+      }
+    }
+
+    // ==========================================
+    // 9. 重新測驗與自訂彈出視窗
+    // ==========================================
+    function resetQuiz() {
+      closeModal();
+      userAnswers = {};
+      isSubmitted = false;
+      reviewFilter = 'all';
+      lastScoreData = null;
+
+      document.getElementById('result-panel').classList.add('hidden');
+      document.getElementById('copy-toast').classList.add('hidden');
+      document.getElementById('submit-area').classList.remove('hidden');
+
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openModal(type, extraData) {
+      const modal = document.getElementById('custom-modal');
+      const title = document.getElementById('modal-title');
+      const message = document.getElementById('modal-message');
+      const actions = document.getElementById('modal-actions');
+
+      if (type === 'unanswered') {
+        const firstUnanswered = extraData[0];
+        title.textContent = '還有題目尚未作答';
+        message.textContent = `你還有 ${extraData.length} 題還沒選答案（例如第 ${firstUnanswered.id} 題）。要直接交卷批改，還是先回去把題目寫完呢？`;
+        actions.innerHTML = `
+          <button type="button" onclick="jumpToQuestion(${firstUnanswered.id})" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer">
+            跳到第 ${firstUnanswered.id} 題
+          </button>
+          <button type="button" onclick="gradeQuiz()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition-colors cursor-pointer">
+            直接交卷
+          </button>
+        `;
+      } else if (type === 'reset') {
+        title.textContent = '確定要重新測驗嗎？';
+        message.textContent = '重新測驗將會清除目前所有的作答紀錄與分數，讓你可以從頭練習一次。';
+        actions.innerHTML = `
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors cursor-pointer">
+            取消
+          </button>
+          <button type="button" onclick="resetQuiz()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors cursor-pointer">
+            確定重測
+          </button>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    function jumpToQuestion(qId) {
+      closeModal();
+      const target = document.getElementById(`q-card-${qId}`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // ==========================================
+    // 10. 班級密碼驗證邏輯
+    // ==========================================
+    function initPasswordGate() {
+      try {
+        // 若同一分頁已解鎖過，則直接略過密碼畫面
+        if (sessionStorage.getItem('jlpt_n5_quiz_unlocked') === 'true') {
+          unlockQuiz();
+          return;
+        }
+      } catch (e) {
+        // 略過部分隱私瀏覽模式對 sessionStorage 的限制
+      }
+      const input = document.getElementById('class-password-input');
+      if (input) input.focus();
+    }
+
+    function verifyPassword(event) {
+      event.preventDefault();
+      const input = document.getElementById('class-password-input');
+      const errorMsg = document.getElementById('password-error');
+      const entered = input.value.trim().toUpperCase();
+      const expected = CLASS_PASSWORD.trim().toUpperCase();
+
+      if (entered === expected) {
+        errorMsg.classList.add('hidden');
+        try {
+          sessionStorage.setItem('jlpt_n5_quiz_unlocked', 'true');
+        } catch (e) {}
+        unlockQuiz();
+      } else {
+        errorMsg.classList.remove('hidden');
+        input.classList.add('border-rose-400', 'ring-2', 'ring-rose-200');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function unlockQuiz() {
+      const gate = document.getElementById('password-gate');
+      if (gate) gate.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    // 頁面載入完成後啟動密碼檢查與題目渲染
+    window.addEventListener('DOMContentLoaded', () => {
+      initPasswordGate();
+      renderQuiz();
+    });
+  </script>
+
+  <!-- 班級即時成績同步模組 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let db = null;
+    let currentUser = null;
+    let latestSubmissionId = null;
+    let latestScoresCache = [];
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    // 簡易 HTML 跳脫，避免學生輸入特殊符號造成版面異常
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 渲染排行榜與班級統計
+    function renderLeaderboard(records) {
+      latestScoresCache = records;
+      const listEl = document.getElementById('leaderboard-list');
+      const avgEl = document.getElementById('class-avg-score');
+      const countEl = document.getElementById('class-total-count');
+      const rankEl = document.getElementById('class-my-rank');
+      const subtitleEl = document.getElementById('leaderboard-subtitle');
+
+      if (!records || records.length === 0) {
+        avgEl.textContent = '--';
+        countEl.textContent = '0 人';
+        rankEl.textContent = '--';
+        subtitleEl.textContent = '目前尚未有班級作答紀錄，你會是第一位上榜的同學！';
+        listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-4 bg-white rounded-xl border border-slate-100">尚無成績紀錄</div>';
+        return;
+      }
+
+      // 在記憶體中依分數由高到低排序（同分則依提交時間由早到晚）
+      const sorted = [...records].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+
+      // 計算平均分與總人數
+      const totalScore = sorted.reduce((sum, item) => sum + (Number(item.score) || 0), 0);
+      const avg = Math.round((totalScore / sorted.length) * 10) / 10;
+      avgEl.textContent = `${avg} 分`;
+      countEl.textContent = `${sorted.length} 人`;
+
+      // 尋找本次提交的排名
+      const myIndex = latestSubmissionId ? sorted.findIndex(item => item.id === latestSubmissionId) : -1;
+      if (myIndex !== -1) {
+        const myRank = myIndex + 1;
+        rankEl.textContent = `第 ${myRank} 名`;
+        const beatCount = sorted.length - myRank;
+        const beatPct = sorted.length > 1 ? Math.round((beatCount / (sorted.length - 1)) * 100) : 100;
+        subtitleEl.textContent = sorted.length > 1
+          ? `你在全班 ${sorted.length} 筆作答中排名第 ${myRank} 名（表現優於或等於 ${beatPct}% 的作答紀錄）`
+          : '你是第一位完成測驗的同學！之後其他同學交卷時，這裡會即時更新排名。';
+      } else {
+        rankEl.textContent = '--';
+        subtitleEl.textContent = `目前已彙整全班 ${sorted.length} 筆作答成績`;
+      }
+
+      // 產生排行榜列表
+      listEl.innerHTML = sorted.map((item, idx) => {
+        const rank = idx + 1;
+        const isMe = latestSubmissionId && item.id === latestSubmissionId;
+        const medal = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+        const levelInfo = typeof window.getLevelInfo === 'function'
+          ? window.getLevelInfo(item.score)
+          : { grade: '', badgeClass: 'bg-slate-100 text-slate-700' };
+
+        return `
+          <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border transition-all ${isMe ? 'bg-indigo-50 border-indigo-300 shadow-2xs' : 'bg-white border-slate-200'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 text-center font-bold text-sm shrink-0 ${rank <= 3 ? 'text-base' : 'text-slate-500'}">${medal}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-semibold text-sm text-slate-800 truncate">${escapeHtml(item.name || '匿名同學')}</span>
+                  ${isMe ? '<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold shrink-0">本次成績</span>' : ''}
+                </div>
+                <div class="text-[11px] text-slate-400 hidden sm:block">
+                  文法 ${item.sec1 ?? '-'}/12 ・ 重組 ${item.sec2 ?? '-'}/6 ・ 閱讀 ${item.sec3 ?? '-'}/7
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${levelInfo.badgeClass}">${levelInfo.grade}</span>
+              <span class="font-bold text-base text-slate-900 w-12 text-right">${item.score} 分</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 顯示單機模式提示（當網頁獨立部署且未連線雲端時）
+    function showOfflineLeaderboardNote() {
+      const badge = document.getElementById('leaderboard-sync-badge');
+      const subtitle = document.getElementById('leaderboard-subtitle');
+      const statsGrid = document.getElementById('class-stats-grid');
+      const listEl = document.getElementById('leaderboard-list');
+
+      if (badge) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-200 text-slate-600';
+        badge.innerHTML = '單機檢核模式';
+      }
+      if (subtitle) {
+        subtitle.textContent = '目前為單機開啟狀態，請參考上方「JLPT N5 程度對照評分表」確認目前程度。';
+      }
+      if (statsGrid) statsGrid.classList.add('hidden');
+      if (listEl) listEl.classList.add('hidden');
+    }
+
+    // 初始化雲端連線與即時監聽
+    async function initCloudSync() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        showOfflineLeaderboardNote();
+        return;
+      }
+
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+
+        // 先完成身分驗證，再進行資料存取
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) return;
+
+        // 監聽班級公開成績集合
+        const scoresCol = collection(db, 'artifacts', appId, 'public', 'data', 'n5_quiz_scores');
+        onSnapshot(
+          scoresCol,
+          (snapshot) => {
+            const records = snapshot.docs.map(docSnap => ({
+              id: docSnap.id,
+              ...docSnap.data()
+            }));
+            renderLeaderboard(records);
+          },
+          (error) => {
+            console.error('排行榜讀取失敗：', error);
+            showOfflineLeaderboardNote();
+          }
+        );
+      } catch (err) {
+        console.error('雲端同步初始化失敗：', err);
+        showOfflineLeaderboardNote();
+      }
+    }
+
+    // 提供給交卷函式呼叫：上傳學生成績
+    window.submitScoreToCloud = async function(payload) {
+      if (!db || !currentUser) return;
+      try {
+        const scoresCol = collection(db, 'artifacts', appId, 'public', 'data', 'n5_quiz_scores');
+        const docRef = await addDoc(scoresCol, {
+          name: payload.name,
+          score: payload.score,
+          sec1: payload.sec1,
+          sec2: payload.sec2,
+          sec3: payload.sec3,
+          uid: currentUser.uid,
+          createdAt: Date.now()
+        });
+        latestSubmissionId = docRef.id;
+        // 立刻重新標記自己的排名列
+        if (latestScoresCache.length > 0) {
+          renderLeaderboard(latestScoresCache);
+        }
+      } catch (err) {
+        console.error('成績上傳失敗：', err);
+      }
+    };
+
+    initCloudSync();
+  </script>
+</body>
+</html>
